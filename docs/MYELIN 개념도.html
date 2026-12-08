@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>MYELIN 지식 운영 개념도</title>
+<!-- 렌더링: 2576x1449 뷰포트로 열어 전체 화면 캡처 → "MYELIN 개념도.png" -->
+<style>
+  :root{
+    --bg0:#050b1f; --bg1:#0a1838; --panel:#0b1c44; --panel2:#0d2150; --line:#2f6fd8; --line2:#1d4a9a;
+    --cyan:#4fc3ff; --text:#f2f6ff; --sub:#b9c8e6; --violet:#9b6bff; --vpanel:#2a1765; --vline:#8f63ff;
+    --ok:#22e58a; --warn:#ffb020;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:2576px;height:1449px;overflow:hidden}
+  body{font-family:'Noto Sans CJK KR','Noto Sans KR','Pretendard',sans-serif;color:var(--text);
+    background:
+      radial-gradient(1200px 700px at 50% 45%, rgba(40,90,200,.28), transparent 70%),
+      linear-gradient(rgba(80,130,220,.06) 1px, transparent 1px) 0 0/46px 46px,
+      linear-gradient(90deg, rgba(80,130,220,.06) 1px, transparent 1px) 0 0/46px 46px,
+      linear-gradient(160deg,#061029 0%,#081535 45%,#040a1c 100%);
+    position:relative}
+  .abs{position:absolute}
+  svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+  h1{left:48px;top:30px;font-size:68px;font-weight:900;letter-spacing:-1px;line-height:1.2;white-space:nowrap}
+  h1 b{color:var(--cyan);font-weight:900}
+  .lead{left:50px;top:116px;font-size:29px;color:#e6eeff;font-weight:500;white-space:nowrap}
+  .legend{right:42px;top:46px;height:56px;padding:0 26px;border:1.5px solid #2a4d8f;border-radius:28px;
+    display:flex;align-items:center;gap:30px;font-size:22px;color:#dfe9ff;background:rgba(8,20,50,.6)}
+  .dot{display:inline-block;width:15px;height:15px;border-radius:50%;margin-right:10px;vertical-align:1px}
+  .ok{background:var(--ok);box-shadow:0 0 10px var(--ok)} .warn{background:var(--warn);box-shadow:0 0 10px var(--warn)}
+
+  .panel{border:2.5px solid var(--line);border-radius:22px;background:linear-gradient(180deg,rgba(12,30,74,.92),rgba(7,18,48,.94));
+    box-shadow:0 0 26px rgba(47,111,216,.45), inset 0 0 30px rgba(47,111,216,.10);display:flex;flex-direction:column}
+  .side{padding:22px 20px 20px}
+  .ptitle{display:flex;align-items:center;justify-content:center;gap:18px;font-size:42px;font-weight:800;height:56px}
+  .banner{margin-top:16px;border-radius:12px;background:linear-gradient(180deg,#cfe8ff,#9fcdf7);color:#0a2552;
+    font-size:25px;font-weight:700;text-align:center;line-height:1.3;padding:11px 8px}
+  .group{margin-top:22px;flex:1;border:1.5px solid var(--line2);border-radius:16px;padding:14px 14px 14px;display:flex;flex-direction:column;gap:11px;
+    background:rgba(8,22,58,.55)}
+  .gtitle{text-align:center;font-size:26px;font-weight:700;padding:6px 0 4px}
+  .item{flex:1;border:1.5px solid #2b5cb8;border-radius:12px;background:linear-gradient(180deg,#0e2456,#0a1b45);
+    display:flex;align-items:center;gap:15px;padding:0 16px;position:relative;min-height:0}
+  .item .t{font-size:25px;font-weight:700;line-height:1.25;white-space:nowrap}
+  .item .s{font-size:17px;color:var(--sub);line-height:1.3;margin-top:2px;white-space:nowrap}
+  .item .dot{position:absolute;right:14px;top:14px;margin:0}
+
+  /* top: pack */
+  .top{border-color:var(--vline);background:linear-gradient(180deg,#2b1668,#1c1050);
+    box-shadow:0 0 30px rgba(143,99,255,.55), inset 0 0 40px rgba(143,99,255,.12);padding:22px 30px}
+  .top .hd{display:flex;align-items:center;gap:18px;height:50px}
+  .top .hd .n{font-size:40px;font-weight:800;white-space:nowrap}
+  .top .hd .n small{font-size:30px;font-weight:700}
+  .pill{margin-left:auto;border:1.5px solid #a98bff;border-radius:24px;padding:7px 22px;font-size:21px;color:#ece4ff;white-space:nowrap}
+  .packs{margin-top:auto;display:flex;align-items:stretch;gap:14px}
+  .pk{width:186px;height:132px;border:1.5px solid #8f63ff;border-radius:12px;background:rgba(20,10,60,.55);position:relative;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center}
+  .pk .t{font-size:16.5px;font-weight:700;white-space:nowrap;letter-spacing:-.4px}
+  .pk .s{font-size:15px;color:#cfc2f5;white-space:nowrap}
+  .pk .dot{position:absolute;right:10px;top:10px;margin:0}
+  .arr{display:flex;align-items:center;color:#c9a8ff;padding:0 2px}
+  .loader{flex:1;border:2.5px solid #b08cff;border-radius:16px;background:linear-gradient(180deg,#4a2bb0,#2f1a7c);
+    box-shadow:0 0 20px rgba(160,120,255,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+    margin-top:-10px;height:152px}
+  .loader .t{font-size:29px;font-weight:800}
+  .loader .s{font-size:18px;color:#e6dcff;line-height:1.45;margin-top:4px;white-space:nowrap}
+
+  /* center */
+  .ctab{height:72px;border:2.5px solid var(--line);border-radius:36px;background:#0a1b45;display:flex;align-items:center;justify-content:center;gap:16px;
+    font-size:38px;font-weight:800;box-shadow:0 0 18px rgba(47,111,216,.5);white-space:nowrap}
+  .ctab small{font-size:27px;font-weight:700}
+  .vtag{height:52px;border:2px solid var(--vline);border-radius:12px;background:#22125a;display:flex;align-items:center;justify-content:center;
+    font-size:24px;font-weight:700;box-shadow:0 0 14px rgba(143,99,255,.5);white-space:nowrap}
+  .box{border:1.5px solid #2b5cb8;border-radius:16px;background:rgba(9,24,62,.6)}
+  .proc{padding:12px 16px 16px;display:flex;flex-direction:column;align-items:center}
+  .proc .cap{font-size:24px;font-weight:700;padding:6px 0 10px;white-space:nowrap}
+  .guard{width:860px;border:2px solid var(--vline);border-radius:22px;background:linear-gradient(180deg,#3a2296,#2a1870);padding:8px 10px 9px;text-align:center;
+    box-shadow:0 0 16px rgba(143,99,255,.45)}
+  .guard .t{font-size:26px;font-weight:800;white-space:nowrap}
+  .guard .s{font-size:17.5px;color:#e2d8ff;white-space:nowrap}
+  .steps{margin-top:18px;display:flex;align-items:stretch;width:100%}
+  .st{flex:1;height:168px;border-radius:12px;color:#0b1d45;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:1px}
+  .st .t{font-size:23px;font-weight:800;line-height:1.2;white-space:nowrap}
+  .st .s{font-size:16px;font-weight:600;line-height:1.25;color:#1c3a78;white-space:nowrap}
+  .st.a{background:linear-gradient(180deg,#bfe3ff,#8cc8f5)} .st.b{background:linear-gradient(180deg,#c9c2ff,#a69af0)} .st.b .s{color:#33217a}
+  .st.c{background:linear-gradient(180deg,#f3c9ff,#e3a2f5)} .st.c .s{color:#5a1c78}
+  .tri{width:26px;display:flex;align-items:center;justify-content:center;color:#8fc7ff;flex:none}
+  .row2{display:flex;gap:18px}
+  .mini{padding:14px 18px}
+  .mini .h{display:flex;align-items:center;gap:12px;font-size:23px;font-weight:800;white-space:nowrap}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .chip{border:1.5px solid #3b78d8;border-radius:8px;padding:3px 11px;font-size:17px;font-weight:600;background:#0c2358;white-space:nowrap}
+  .chip.m{background:#1d4fa8;border-color:#7fb6ff} .chip.g{border-color:#8f63ff;background:#22125a}
+  .mini p{font-size:18px;color:#d5e1fa;line-height:1.5;margin-top:8px;white-space:nowrap}
+  .mtab{height:46px;border:2px solid #2f6fd8;border-radius:23px;background:#0a1b45;display:flex;align-items:center;justify-content:center;gap:12px;
+    font-size:24px;font-weight:800;white-space:nowrap}
+  .tiles{display:flex;gap:16px;padding:28px 16px 10px;height:100%}
+  .tile{flex:1;border:1.5px solid #2b5cb8;border-radius:8px;background:linear-gradient(180deg,#0d2558,#091a44);padding:6px 14px;position:relative}
+  .tile .k{font-size:17px;font-weight:700;color:#dbe6ff}
+  .tile .v{font-size:27px;font-weight:900;line-height:1.15;white-space:nowrap}
+  .tile .d{font-size:14.5px;color:var(--sub);line-height:1.3;white-space:nowrap}
+  .bars{position:absolute;right:12px;top:12px;display:flex;align-items:flex-end;gap:4px;height:40px}
+  .bars i{width:8px;border-radius:1.5px;display:block}
+
+  .flow{width:128px;border:2px solid var(--line);border-radius:12px;background:#0a1b45;text-align:center;font-size:23px;font-weight:700;line-height:1.3;padding:9px 4px;
+    box-shadow:0 0 14px rgba(47,111,216,.5)}
+
+  /* bottom */
+  .bottom{border:2px solid #24509f;border-radius:14px;background:rgba(7,18,48,.9);display:flex;align-items:center;padding:12px 16px 12px 0;gap:22px}
+  .bl{height:132px;margin:-12px 0;width:352px;flex:none;background:linear-gradient(90deg,#123a94,#1a56c8);border-radius:12px 0 0 12px;
+    clip-path:polygon(0 0,86% 0,100% 50%,86% 100%,0 100%);display:flex;align-items:center;padding-left:36px;font-size:38px;font-weight:800;white-space:nowrap}
+  .bc{flex:1;height:104px;border:1.5px solid #2b5cb8;border-radius:10px;padding:10px 22px;background:#081a44}
+  .bc.v{border:2px solid var(--vline);background:#1d1052;box-shadow:0 0 14px rgba(143,99,255,.4)}
+  .bc .h{display:flex;align-items:center;gap:12px;font-size:27px;font-weight:800;white-space:nowrap}
+  .bc .h small{font-size:20px}
+  .bc p{font-size:21.5px;color:#e0e9ff;text-align:center;margin-top:5px;white-space:nowrap}
+  #right .item .t{font-size:24px} #right .item .s{font-size:16.5px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="note" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+    <symbol id="file" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+    <symbol id="link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></symbol>
+    <symbol id="scissors" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></symbol>
+    <symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></symbol>
+    <symbol id="inbox" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/></symbol>
+    <symbol id="cycle" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/></symbol>
+    <symbol id="shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 12 10 5 10-5M2 17l10 5 10-5"/></symbol>
+    <symbol id="cube" viewBox="0 0 24 24"><path d="M21 8v8l-9 5-9-5V8l9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></symbol>
+    <symbol id="users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M18 14a6 6 0 0 1 4 7"/></symbol>
+    <symbol id="alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 10v5M12 18h.01"/></symbol>
+    <symbol id="db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+    <symbol id="monitor" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+    <symbol id="spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.500 15.5 6 18"/><circle cx="12" cy="12" r="2.5"/></symbol>
+    <symbol id="usercheck" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 11l2 2 4-4"/></symbol>
+    <symbol id="graph" viewBox="0 0 24 24"><circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M7.500 6h9M6.300 8.200l4.400 7.600M17.700 8.200l-4.400 7.600"/></symbol>
+    <symbol id="send" viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></symbol>
+    <symbol id="bot" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M12 4v4M9 13v2M15 13v2M2 14h2M20 14h2"/></symbol>
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+    <symbol id="term" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m6 9 3 3-3 3M12 15h5"/></symbol>
+    <symbol id="plug" viewBox="0 0 24 24"><path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"/></symbol>
+    <symbol id="chart" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4M6 13l4-4 3 3 5-5"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.500-4.500"/></symbol>
+    <symbol id="doc" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 17v-3M12 17v-6M15 17v-2"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+    <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+    <linearGradient id="gb" x1="0" x2="1"><stop offset="0" stop-color="#1b5fd6"/><stop offset="1" stop-color="#4fc3ff"/></linearGradient>
+    <linearGradient id="gv" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#7b4dff"/><stop offset="1" stop-color="#b48cff"/></linearGradient>
+  </defs>
+</svg>
+
+<h1 class="abs"><b>MYELIN</b> 지식 운영 개념도</h1>
+<div class="abs lead">지식 입력원 · Domain Pack 정의망 · 활용 접점을 잇는 개인 지식 운영체계(Personal Knowledge OS) 데이터 흐름 — 2026-12-02 구현 기준 (v1.4.0)</div>
+<div class="abs legend"><span><i class="dot ok"></i>기본 동작</span><span><i class="dot warn"></i>구현 완료 · 설정(opt-in) 필요</span></div>
+
+<!-- LEFT -->
+<div class="abs panel side" style="left:20px;top:203px;width:497px;height:1078px">
+  <div class="ptitle"><svg class="i" width="50" height="50"><use href="#inbox"/></svg>지식 입력원</div>
+  <div class="banner">매일의 경험을 마찰 없이<br>00_Inbox 로 모으는 입력 경로</div>
+  <div class="group">
+    <div class="gtitle">Capture 입력원 (L1)</div>
+    <div class="item"><svg class="i" width="44" height="44"><use href="#note"/></svg><div><div class="t">Obsidian 메모 · 모바일</div><div class="s">새 노트 → 00_Inbox · [[stem]] 링크</div></div><i class="dot ok"></i></div>
+    <div class="item"><svg class="i" width="44" height="44"><use href="#link"/></svg><div><div class="t">파일 · URL · PDF</div><div class="s">/ingest → literature 초안 (출처 · 인용)</div></div><i class="dot ok"></i></div>
+    <div class="item"><svg class="i" width="44" height="44"><use href="#scissors"/></svg><div><div class="t">Web Clipper · 음성 메모</div><div class="s">00_Inbox/clips 로 저장</div></div><i class="dot warn"></i></div>
+    <div class="item"><svg class="i" width="44" height="44"><use href="#file"/></svg><div><div class="t">Claude 대화 · 작업 기록</div><div class="s">/distill → 원자 노트 분해 · 중복 검사</div></div><i class="dot ok"></i></div>
+    <div class="item"><svg class="i" width="44" height="44"><use href="#mic"/></svg><div><div class="t">암묵지 인터뷰</div><div class="s">/interview · 질문 은행 → lesson 초안</div></div><i class="dot ok"></i></div>
+    <div class="item"><svg class="i" width="44" height="44"><use href="#send"/></svg><div><div class="t">One Cycle 인계 수신</div><div class="s">LLMOps · SSC · ARGUS · proof-skills<br>findings JSON → finding 당 초안 1건</div></div><i class="dot warn"></i></div>
+    <div class="item"><svg class="i" width="44" height="44"><use href="#cycle"/></svg><div><div class="t">산출물 환류</div><div class="s">/compose 환류 후보 → /distill (refeed)</div></div><i class="dot ok"></i></div>
+  </div>
+</div>
+
+<!-- TOP: PACK -->
+<div class="abs panel top" style="left:608px;top:203px;width:1441px;height:287px">
+  <div class="hd"><svg class="i" width="46" height="46"><use href="#cube"/></svg>
+    <div class="n">Domain Pack 정의망 <small>(L0 Definition)</small></div>
+    <div class="pill">무엇을 어떻게 기록할지 YAML 로 선언 — Domain 추가에 코드 변경 없음</div></div>
+  <div class="packs">
+    <div class="pk"><i class="dot ok"></i><svg class="i" width="34" height="34"><use href="#layers"/></svg><div class="t">myelin.core</div><div class="s">노트 유형 · 기본 템플릿</div></div>
+    <div class="pk"><i class="dot ok"></i><svg class="i" width="34" height="34"><use href="#cube"/></svg><div class="t">brian.physical-ai</div><div class="s">Reference · D1~D4</div></div>
+    <div class="pk"><i class="dot warn"></i><svg class="i" width="34" height="34"><use href="#shield"/></svg><div class="t">a3.security-consulting</div><div class="s">용어 37 · 템플릿 9</div></div>
+    <div class="pk"><i class="dot warn"></i><svg class="i" width="34" height="34"><use href="#alert"/></svg><div class="t">a3.incident-response</div><div class="s">용어 40 · 템플릿 10</div></div>
+    <div class="pk"><i class="dot ok"></i><svg class="i" width="34" height="34"><use href="#cycle"/></svg><div class="t">wdlab.onecycle</div><div class="s">LLMOPS · SSC · ARGUS</div></div>
+    <div class="arr"><svg class="i" width="44" height="44" style="stroke-width:3"><use href="#arrow"/></svg></div>
+    <div class="loader"><div class="t">Pack 로더 · 스캐폴더</div><div class="s">의존성 해석 · 스키마 검증(fail-closed)<br>MOC · 템플릿 · taxonomy 생성</div></div>
+  </div>
+</div>
+<!-- purple down arrow -->
+<svg class="abs" style="left:1745px;top:488px" width="72" height="74" viewBox="0 0 72 74"><path d="M22 0h28v38h20L36 74 2 38h20z" fill="url(#gv)"/></svg>
+<div class="abs vtag" style="left:1424px;top:499px;width:318px;font-size:19.5px">init · add-domain 으로 Vault 구성</div>
+
+<!-- CENTER -->
+<div class="abs panel" style="left:664px;top:538px;width:1302px;height:743px"></div>
+<div class="abs ctab" style="left:806px;top:500px;width:606px"><svg class="i" width="40" height="40"><use href="#shield"/></svg>MYELIN Vault <small>(개인 소유 · Git 정본)</small></div>
+
+<div class="abs box proc" style="left:696px;top:588px;width:1238px;height:343px">
+  <div class="cap">지식 정제 프로세스 (AI 초안 + Fail-closed Guard + 사람 승격 + Git 감사)</div>
+  <div class="guard"><div class="t">Fail-closed Guard (Claude Code PreToolUse Hook)</div><div class="s">AI 쓰기는 00_Inbox/ai-drafts · _patches 만 허용 · 판단 불가 입력은 차단(exit 2)</div></div>
+  <div class="steps">
+    <div class="st a"><svg class="i" width="38" height="38"><use href="#inbox"/></svg><div class="t">수집</div><div class="s">00_Inbox<br>메모 · 클립 · 인계</div></div>
+    <div class="tri"><svg width="20" height="26" viewBox="0 0 20 26"><path d="M2 2l16 11L2 24z" fill="#8fc7ff"/></svg></div>
+    <div class="st a"><svg class="i" width="38" height="38"><use href="#bot"/></svg><div class="t">AI 초안화</div><div class="s">ai-drafts<br>origin: claude · draft</div></div>
+    <div class="tri"><svg width="20" height="26" viewBox="0 0 20 26"><path d="M2 2l16 11L2 24z" fill="#8fc7ff"/></svg></div>
+    <div class="st b"><svg class="i" width="38" height="38"><use href="#search"/></svg><div class="t">검증<br>(Doctor · 가드)</div><div class="s">규칙 8종 · 고객정보 가드<br>pre-commit 훅</div></div>
+    <div class="tri"><svg width="20" height="26" viewBox="0 0 20 26"><path d="M2 2l16 11L2 24z" fill="#8fc7ff"/></svg></div>
+    <div class="st b"><svg class="i" width="38" height="38"><use href="#usercheck"/></svg><div class="t">승격(HITL)<br>Review Gate</div><div class="s">본문 읽음 확인 후<br>사람 클릭 → verified</div></div>
+    <div class="tri"><svg width="20" height="26" viewBox="0 0 20 26"><path d="M2 2l16 11L2 24z" fill="#8fc7ff"/></svg></div>
+    <div class="st b"><svg class="i" width="38" height="38"><use href="#graph"/></svg><div class="t">연결<br>(Link · MOC)</div><div class="s">/link → _patches<br>diff · digest 승인</div></div>
+    <div class="tri"><svg width="20" height="26" viewBox="0 0 20 26"><path d="M2 2l16 11L2 24z" fill="#8fc7ff"/></svg></div>
+    <div class="st c" style="flex:1.14"><svg class="i" width="38" height="38"><use href="#spark"/></svg><div class="t">재투입 · 공개</div><div class="s">/compose → 80_Outputs<br>Commons publish</div></div>
+  </div>
+</div>
+
+<div class="abs row2" style="left:696px;top:945px;width:1238px;height:134px">
+  <div class="box mini" style="width:762px">
+    <div class="h"><svg class="i" width="30" height="30"><use href="#bot"/></svg>Claude Code Plugin — Skill 7 · Guard Hook 3 (Level 0~3)</div>
+    <div class="chips">
+      <span class="chip m">/ingest</span><span class="chip m">/distill</span><span class="chip m">/interview</span><span class="chip m">/review</span><span class="chip">/link</span><span class="chip">/compose</span><span class="chip">/ip-scan</span>
+      <span class="chip g">guard_write</span><span class="chip g">guard_read</span><span class="chip g">guard_bash</span>
+    </div>
+  </div>
+  <div class="box mini" style="flex:1">
+    <div class="h"><svg class="i" width="30" height="30"><use href="#lock"/></svg>기밀 라우팅 · 감사 추적</div>
+    <p>confidential · 40_IP/** → 로컬 LLM 세션만<br>모든 변경 = Git commit · [myelin:&lt;skill&gt;]</p>
+  </div>
+</div>
+
+<div class="abs box" style="left:696px;top:1113px;width:1238px;height:154px">
+  <div class="tiles">
+    <div class="tile"><div class="k">구성 요소</div><div class="v" style="color:#5fb4ff;font-size:25px;line-height:1.25">5 Pack · 7 Skill</div><div class="d">MCP 도구 6 · Guard Hook 3<br>Hub 화면 6 · 공용 myelin-core</div>
+      <div class="bars"><i style="height:16px;background:#3b8cff"></i><i style="height:24px;background:#3b8cff"></i><i style="height:20px;background:#3b8cff"></i><i style="height:32px;background:#3b8cff"></i><i style="height:40px;background:#3b8cff"></i></div></div>
+    <div class="tile"><div class="k">테스트 · 품질 게이트</div><div class="v" style="color:#5fb4ff">1,418 통과</div><div class="d">pytest · ruff · mypy(strict)<br>Playwright e2e · Phase Gate</div>
+      <div class="bars"><i style="height:28px;background:#3b8cff"></i><i style="height:18px;background:#3b8cff"></i><i style="height:38px;background:#3b8cff"></i><i style="height:24px;background:#3b8cff"></i><i style="height:34px;background:#3b8cff"></i></div></div>
+    <div class="tile"><div class="k">형식 검증</div><div class="v" style="color:#b08cff">31 설정</div><div class="d">TLC 모델 검사 · Lean 감사<br>명세–코드 대응 검사(W6)</div>
+      <div class="bars"><i style="height:20px;background:#9b6bff"></i><i style="height:30px;background:#9b6bff"></i><i style="height:26px;background:#9b6bff"></i><i style="height:38px;background:#9b6bff"></i></div></div>
+    <div class="tile"><div class="k">설계 기록 · 위협 모델</div><div class="v" style="color:#3be08f">18 ADR</div><div class="d">위협 모델 T01~T26<br>되돌리기 어려운 결정은 ADR 선행</div>
+      <div class="bars"><i style="height:40px;background:#22e58a"></i><i style="height:40px;background:#22e58a"></i><i style="height:40px;background:#22e58a"></i><i style="height:40px;background:#22e58a"></i></div></div>
+  </div>
+</div>
+<div class="abs mtab" style="left:1142px;top:1090px;width:346px"><svg class="i" width="28" height="28"><use href="#monitor"/></svg>구현 · 검증 현황</div>
+
+<!-- flow arrows -->
+<div class="abs flow" style="left:527px;top:752px">지식 입력<br>수집</div>
+<svg class="abs" style="left:526px;top:838px" width="122" height="80" viewBox="0 0 122 80"><path d="M0 22h74V0l48 40-48 40V58H0z" fill="url(#gb)"/></svg>
+<div class="abs flow" style="left:1975px;top:737px;width:136px">검증된 지식<br>재사용 ·<br>공유</div>
+<svg class="abs" style="left:1976px;top:846px" width="122" height="80" viewBox="0 0 122 80"><path d="M0 22h74V0l48 40-48 40V58H0z" fill="url(#gb)"/></svg>
+
+<!-- RIGHT -->
+<div class="abs panel side" style="left:2121px;top:203px;width:435px;height:1078px;padding-left:18px;padding-right:18px" id="right">
+  <div class="ptitle"><svg class="i" width="50" height="50"><use href="#users"/></svg>활용 접점</div>
+  <div class="banner">쌓인 지식을 꺼내 쓰고<br>나누는 사용 채널</div>
+  <div class="group">
+    <div class="item"><svg class="i" width="38" height="38"><use href="#chart"/></svg><div><div class="t">MYELIN Hub (웹)</div><div class="s">Dashboard · Review · Domains<br>Packs · Settings · Onboarding</div></div><i class="dot ok"></i></div>
+    <div class="item"><svg class="i" width="38" height="38"><use href="#plug"/></svg><div><div class="t">Claude Code Plugin</div><div class="s">Skill 7 · 설치 시 --claude opt-in</div></div><i class="dot warn"></i></div>
+    <div class="item"><svg class="i" width="38" height="38"><use href="#db"/></svg><div><div class="t">MYELIN MCP</div><div class="s">search_notes · get_note<br>query_frontmatter · vault_stats</div></div><i class="dot warn"></i></div>
+    <div class="item"><svg class="i" width="38" height="38"><use href="#term"/></svg><div><div class="t">MYELIN CLI</div><div class="s">init · add-domain · doctor · stats</div></div><i class="dot ok"></i></div>
+    <div class="item"><svg class="i" width="38" height="38"><use href="#graph"/></svg><div><div class="t">Obsidian Graph View</div><div class="s">Domain 색 그룹 · Emboss 테마</div></div><i class="dot ok"></i></div>
+    <div class="item"><svg class="i" width="38" height="38"><use href="#doc"/></svg><div><div class="t">산출물 (80_Outputs)</div><div class="s">특허 · 설계서 · 제안서 · 보고서</div></div><i class="dot ok"></i></div>
+    <div class="item"><svg class="i" width="38" height="38"><use href="#users"/></svg><div><div class="t">Team Commons</div><div class="s">verified 만 공개 · push + PR<br>익명 지표 · Hub Team 모드</div></div><i class="dot warn"></i></div>
+  </div>
+</div>
+
+<!-- BOTTOM -->
+<div class="abs bottom" style="left:20px;top:1300px;width:2536px;height:132px">
+  <div class="bl">전체 흐름 요약</div>
+  <div class="bc"><div class="h"><svg class="i" width="30" height="30"><use href="#inbox"/></svg>지식 입력원</div><p>메모 · 문서 · 대화 수집 → AI 초안 → 검증 → 사람 승격 → 연결</p></div>
+  <div class="bc v"><div class="h"><svg class="i" width="30" height="30"><use href="#cube"/></svg>Domain Pack 정의망 <small>(L0)</small></div><p>Pack 선언 → 로더 검증 → MOC · 템플릿 · 규칙 생성</p></div>
+  <div class="bc"><div class="h"><svg class="i" width="30" height="30"><use href="#user"/></svg>활용 접점</div><p>Hub · Plugin · MCP · CLI · Obsidian · 산출물 · Commons</p></div>
+</div>
+</body>
+</html>
