@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { get, obsidianOpen, post, type AssistantCitation, type AssistantReply, type AssistantStatus, type VaultSummary } from "../lib/api";
+import NoteLink from "./NoteLink";
+import { get, post, type AssistantCitation, type AssistantReply, type AssistantStatus, type VaultSummary } from "../lib/api";
 
 /**
  * 우측 하단 말풍선 → 도움말 챗봇 모달 (ADR-0013). SSC Platform · ARGUS-X · WDLAB-LLMOps · AlphaForge 와 같은 방식.
@@ -52,7 +53,6 @@ export default function Assistant({ vault }: { vault: VaultSummary }) {
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && !composing.current) { e.preventDefault(); void send(); }
   };
-  const abs = (rel: string) => `${vault.root}/${rel}`;
 
   return (
     <>
@@ -82,7 +82,7 @@ export default function Assistant({ vault }: { vault: VaultSummary }) {
               {msgs.map((m, i) => (
                 <div key={i} className={"hub-msg " + (m.role === "user" ? "hub-msg--user" : "hub-msg--assistant")} data-testid={`assistant-msg-${m.role}`}>
                   {renderText(m.content)}
-                  {m.reply && m.reply.citations.length > 0 && <Citations items={m.reply.citations} abs={abs} />}
+                  {m.reply && m.reply.citations.length > 0 && <Citations items={m.reply.citations} vault={vault} />}
                   {m.reply && m.reply.notice && <div className="hub-msg__meta">{m.reply.notice}</div>}
                 </div>
               ))}
@@ -108,11 +108,11 @@ export default function Assistant({ vault }: { vault: VaultSummary }) {
   );
 }
 
-function Citations({ items, abs }: { items: AssistantCitation[]; abs: (rel: string) => string }) {
+function Citations({ items, vault }: { items: AssistantCitation[]; vault: VaultSummary }) {
   return (
     <ul className="hub-msg__cites" data-testid="assistant-citations">
       {items.map((c) => (
-        <li key={c.path}><a href={obsidianOpen(abs(c.path))} title={c.snippet}>{c.title}</a> <span className="mx-muted">· {c.status} · <span className="mx-mono">{c.path}</span></span></li>
+        <li key={c.path}><NoteLink vault={vault} path={c.path} title={c.snippet}>{c.title}</NoteLink> <span className="mx-muted">· {c.status} · <span className="mx-mono">{c.path}</span></span></li>
       ))}
     </ul>
   );

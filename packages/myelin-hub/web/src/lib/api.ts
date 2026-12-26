@@ -46,6 +46,8 @@ export const userPut = <T,>(url: string, body?: unknown, headers?: Record<string
 export const post = <T,>(url: string, body?: unknown) => request<T>("POST", url, body ?? {});
 
 export type VaultSummary = {
+  /** set on a channel only: "team" (ADR-0016) or "phone" (ADR-0019, read-only); then `root` is empty */
+  mode?: "team" | "phone";
   ready: boolean; root: string; owner?: { name: string; team: string; email: string }; level?: number; level_name?: string;
   domains?: Record<string, string>; packs?: string[]; mcp?: { write_draft: boolean; expose_confidential: boolean };
   skills?: { skill: string; min_level: number; enabled: boolean; write_scope: string; summary: string }[];

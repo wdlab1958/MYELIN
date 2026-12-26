@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+- **feat(hub): 폰에서 읽기(선택, ADR-0019)** — `myelin-hub --tailnet <PC 이름> --allow <폰 주소>`: 같은 프로세스가 이 PC 의 Tailscale 주소에 HTTPS 문(기본 8782)을 하나 더 연다. 적어 둔 기기만, `read` 경로만, confidential·`40_IP/**` 제외, 프록시 헤더 불신, 인증서 갱신 자동 반영, 접근 기록. 기본은 꺼짐이고 PC 의 Personal 모드는 그대로다. 가이드 `docs/guides/phone.md`, 위협 모델 T27
+- **feat(web)**: 폰 화면 — 첫 화면 **찾기**(검색 · 최근 검증한 지식), Hub 안에서 노트 읽기, 760px 이하 한 열 배치. 폰에는 쓰기 단추·Settings·Packs·Obsidian 링크가 없다
+
 ## v1.4.0 — 2026-11-26 (One Cycle 선결 과제 · 보안 기본값 · 인계 수신)
 MYELIN 의 위치: 고객에게 파는 상품이 아니라, One Cycle Dev. Framework 에서 생긴 정보 자산을 개발자·운영자가 관리하는 개인 지식 관리 서비스. 버전 표기를 하나로 맞췄다(이전: CHANGELOG v1.3.2 / README v1.1.0 / 패키지 0.1.0a0).
 - **fix(mcp, formal F1)**: 실행 중인 MCP 서버가 `myelin.yaml` 을 기동 시 한 번만 읽어, Hub Settings 에서 `mcp.write_draft`·`level`·`mcp.expose_confidential` 을 철회한 뒤에도 초안을 만들고 confidential 본문을 내보냈다 → 도구 호출마다 파일 바이트를 비교해 다시 읽는다. 읽을 수 없거나 잘못된 설정이면 호출을 거부한다(옛 권한 유지 안 함). 브랜치 `wdproof/20261121-115639-myelin` 에만 있던 수정·회귀 테스트·TLA+ 모델·Lean 증명을 반영(`formal/mcp-config-revocation-stale/`)

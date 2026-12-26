@@ -4,6 +4,8 @@ Personal mode (default): loopback only, no authentication — unchanged.
 Team mode (ADR-0016): `--auth-file team-auth.yaml` turns on bearer-token auth, roles, the
 confidentiality filter and the access log. A non-loopback `--host` is refused unless team mode is
 configured *and* the channel is encrypted (`--tls-cert/--tls-key`, or `--behind-tls-proxy`).
+Phone door (ADR-0019): `--tailnet <pc>.<tailnet>.ts.net --allow <phone address>` also serves the
+owner's own phone over Tailscale — HTTPS, read-only, confidential notes withheld.
 `myelin-hub --new-token <name> [--role read|write]` prints a token and its auth-file entry.
 """
 
@@ -15,6 +17,7 @@ import sys
 from pathlib import Path
 
 from myelin_core.product import PRODUCT_NAME
+from myelin_hub_api import phone
 from myelin_hub_api.team import (
     AUTH_ENV,
     ROLE_READ,
@@ -26,6 +29,13 @@ from myelin_hub_api.team import (
     is_loopback_bind,
     new_token,
 )
+
+
+def _port(text: str) -> int:
+    port = int(text)
+    if not 1 <= port <= 65535:
+        raise argparse.ArgumentTypeError(f"not a port: {text}")
+    return port
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -52,6 +62,38 @@ def build_parser() -> argparse.ArgumentParser:
         "--behind-tls-proxy",
         action="store_true",
         help="team mode: a TLS-terminating reverse proxy fronts this Hub (plain HTTP behind it)",
+    )
+    door = ap.add_argument_group("phone door over Tailscale (ADR-0019, docs/guides/phone.md)")
+    door.add_argument(
+        "--tailnet",
+        metavar="NAME",
+        default=os.environ.get(phone.TAILNET_ENV) or None,
+        help=f"also serve the owner's phone: this PC's Tailscale name (or ${phone.TAILNET_ENV})",
+    )
+    door.add_argument(
+        "--allow",
+        metavar="ADDR",
+        action="append",
+        default=None,
+        help=f"Tailscale IPv4 of a device that may read; repeatable (or ${phone.ALLOW_ENV})",
+    )
+    door.add_argument(
+        "--tailnet-port",
+        type=_port,
+        default=os.environ.get(phone.PORT_ENV) or str(phone.PORT),
+        help=f"HTTPS port of the door (default {phone.PORT}, or ${phone.PORT_ENV})",
+    )
+    door.add_argument(
+        "--tailnet-cert",
+        type=Path,
+        default=Path(os.environ.get(phone.CERT_ENV) or phone.TLS / "hub.crt"),
+        help=f"certificate from `tailscale cert` (or ${phone.CERT_ENV})",
+    )
+    door.add_argument(
+        "--tailnet-key",
+        type=Path,
+        default=Path(os.environ.get(phone.KEY_ENV) or phone.TLS / "hub.key"),
+        help=f"its private key, mode 600 (or ${phone.KEY_ENV})",
     )
     ap.add_argument(
         "--new-token", metavar="NAME", default=None, help="print a new team token and exit"
@@ -94,10 +136,20 @@ def main(argv: list[str] | None = None) -> int:
     if refusal:
         print(f"myelin-hub: {refusal}", file=sys.stderr)
         return 2
+    allow = ns.allow or os.environ.get(phone.ALLOW_ENV, "").replace(",", " ").split()
+    if allow and not ns.tailnet:
+        print("myelin-hub: --allow without --tailnet opens nothing", file=sys.stderr)
+        return 2
+    if ns.tailnet and (team is not None or not is_loopback_bind(ns.host)):
+        print(
+            "myelin-hub: --tailnet goes with Personal mode on loopback, not team mode",
+            file=sys.stderr,
+        )
+        return 2
     root = (ns.vault or Path(os.environ.get("MYELIN_VAULT") or Path.cwd())).resolve()
     import uvicorn
 
-    from myelin_hub_api.app import create_app
+    from myelin_hub_api.app import WEB_DIST, create_app
 
     app = create_app(root, serve_web=not ns.no_web, team=live)
     if team is not None and not app.state.service.ready:
@@ -107,6 +159,26 @@ def main(argv: list[str] | None = None) -> int:
             file=sys.stderr,
         )
         return 2
+    away: phone.DoorServer | None = None
+    if ns.tailnet:  # what is wrong with the door is said before anything is served
+        try:
+            if not app.state.service.ready:
+                raise phone.DoorError("Vault 가 아직 없습니다. 먼저 PC 에서 온보딩을 마치세요")
+            if not (WEB_DIST / "index.html").is_file():
+                raise phone.DoorError("화면이 없습니다. 저장소에서 `make web` 을 실행하세요")
+            own = phone.own_address()
+            door = phone.Door.make(ns.tailnet, ns.tailnet_port, allow, own)
+            away = phone.DoorServer(
+                create_app(root, door=door, service=app.state.service),
+                host=own,
+                port=door.port,
+                cert=ns.tailnet_cert,
+                key=ns.tailnet_key,
+            )
+            away.begin()
+        except phone.DoorError as exc:
+            print(f"myelin-hub: {exc}", file=sys.stderr)
+            return 2
     scheme = "https" if tls else "http"
     mode = (
         f"team mode: {len(team.users)} user(s), confidential notes withheld, access log on"
@@ -117,6 +189,8 @@ def main(argv: list[str] | None = None) -> int:
         f"{PRODUCT_NAME} Hub → {scheme}://{ns.host}:{ns.port}  (vault: {root}"
         f"{'' if app.state.service.ready else ' — onboarding'} · {mode})"
     )
+    if away is not None:
+        print(f"  폰에서(읽기 전용): {door.url}  (허용 기기 {len(door.devices)}대)", flush=True)
     if team is not None and is_loopback_bind(ns.host):
         print("  team mode on loopback: reachable only through a local proxy / SSH tunnel")
     uvicorn.run(

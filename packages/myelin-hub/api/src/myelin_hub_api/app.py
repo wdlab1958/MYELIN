@@ -4,6 +4,8 @@
 - Team mode (optional, ADR-0016): `create_app(..., team=TeamAuth)` — bearer-token auth on every
   `/api/*` route, read/write roles on a fixed allow-list of routes, confidential notes never
   served, access audit log. See `myelin_hub_api.team`.
+- Phone door (optional, ADR-0019): `create_app(..., door=Door)` — the owner's own device over
+  Tailscale: the team `read` routes, confidential notes never served, no writes.
 - Reads are GET and never write. Writes are POST/PUT and require the `X-Myelin-Intent: user-click`
   header, which only the Hub UI sets from a click handler (ADR-0009). Everything else is 403.
 - Serves the built web UI from packages/myelin-hub/web/dist when present.
@@ -27,6 +29,7 @@ from myelin_core.product import PRODUCT_NAME
 from myelin_core.schema.frontmatter import DOMAIN_ID_RE
 from myelin_hub_api import __version__
 from myelin_hub_api.assistant import Assistant
+from myelin_hub_api.phone import Door, DoorGate
 from myelin_hub_api.service import HubError, HubService
 from myelin_hub_api.team import (
     AccessLog,
@@ -240,8 +243,15 @@ def create_app(
     *,
     serve_web: bool = True,
     team: TeamAuth | LiveTeamAuth | None = None,
+    door: Door | None = None,
+    service: HubService | None = None,
 ) -> FastAPI:
-    svc = HubService.open(Path(vault_root))
+    if team is not None and door is not None:
+        raise ValueError("one app serves one channel: team or door")
+    # the phone door shares the Personal Hub's service: one index, one write lock
+    svc = service if service is not None else HubService.open(Path(vault_root))
+    # anything but the owner's loopback session: confidential notes stay off it
+    channel = "team" if team is not None else "phone" if door is not None else None
     app = FastAPI(
         title=f"{PRODUCT_NAME} Hub",
         version=__version__,
@@ -252,9 +262,11 @@ def create_app(
     assistant = Assistant(svc)
     app.state.assistant = assistant
     app.state.team = team
-    if team is not None:
-        # confidential notes never reach the assistant's context on the team channel either
-        assistant.force_external = True
+    # confidential notes never reach the assistant's context on a channel either
+    assistant.force_external = channel is not None
+    if door is not None:
+        app.add_middleware(DoorGate, door=door, log=AccessLog(svc.root))
+    elif team is not None:
         current: Callable[[], TeamAuth] = (
             team.current if isinstance(team, LiveTeamAuth) else (lambda: team)
         )
@@ -264,10 +276,10 @@ def create_app(
     else:
         app.add_middleware(HostOriginGuard)
 
-    # ------------------------------------------------------------ team channel confidentiality
+    # ------------------------------------------------------------ channel confidentiality
     def hidden(path: str, classification: str | None = None) -> bool:
-        """Team mode only: must this note stay off the channel? (rule shared with MCP)"""
-        if team is None:
+        """Team mode / phone door only: keep this note off? (rule shared with MCP)"""
+        if channel is None:
             return False
         if classification is None and svc.index is not None:
             n = svc.index.get(path)
@@ -275,13 +287,13 @@ def create_app(
         return restricted(path, classification)
 
     def visible(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
-        if team is None:
+        if channel is None:
             return rows
         return [r for r in rows if not hidden(str(r.get("path", "")), r.get("classification"))]
 
     def gate_ref(ref: str) -> None:
         """404 — the same answer as for a note that does not exist."""
-        if team is None:
+        if channel is None:
             return
         idx = svc.index
         n = idx.get(ref) if idx is not None else None
@@ -293,7 +305,7 @@ def create_app(
             raise HTTPException(404, f"note not found: {ref}")
 
     def gate_patch(name: str) -> None:
-        if team is None:
+        if channel is None:
             return
         try:
             target = str(svc.patch_preview(name).get("target") or "")
@@ -320,8 +332,8 @@ def create_app(
     # ---------------------------------------------------------------- reads
     @app.get("/api/health")
     def health() -> dict[str, Any]:
-        if team is not None:  # unauthenticated in team mode: liveness only
-            return {"ok": True, "version": __version__, "mode": "team"}
+        if channel is not None:  # unauthenticated in team mode: liveness only
+            return {"ok": True, "version": __version__, "mode": channel}
         return {
             "ok": True,
             "version": __version__,
@@ -333,7 +345,7 @@ def create_app(
     @app.get("/api/vault")
     def vault() -> dict[str, Any]:
         d = svc.summary()
-        if team is not None:
+        if channel is not None:
             # no server paths, no file names of uncommitted notes, no owner e-mail
             d.pop("commons", None)
             if "git" in d:
@@ -344,7 +356,7 @@ def create_app(
                     "team": d["owner"].get("team", ""),
                 }
             d["root"] = ""
-            d["mode"] = "team"
+            d["mode"] = channel
         return d
 
     @app.get("/api/team/me")
@@ -401,7 +413,7 @@ def create_app(
         s()
         gate_ref(ref)
         d = svc.note(ref)
-        if team is not None:
+        if channel is not None:
             if hidden(d["path"], d.get("classification")):  # re-check on the row actually served
                 raise HTTPException(404, f"note not found: {ref}")
             d["backlinks"] = [b for b in d.get("backlinks", []) if not hidden(b)]
@@ -410,7 +422,7 @@ def create_app(
     @app.get("/api/review")
     def review() -> dict[str, Any]:
         q = s().review_queue()
-        if team is not None:
+        if channel is not None:
             q = {
                 "drafts": visible(q["drafts"]),
                 "patches": [
@@ -493,7 +505,7 @@ def create_app(
     @app.get("/api/patches")
     def patches() -> list[dict[str, Any]]:
         rows = s().patches()
-        if team is not None:
+        if channel is not None:
             rows = [p for p in rows if p.get("target") and not hidden(str(p["target"]))]
         return rows
 

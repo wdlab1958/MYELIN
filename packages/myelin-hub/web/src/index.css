@@ -54,3 +54,18 @@ body { margin: 0; background: var(--mx-surface); color: var(--mx-ink); font-fami
 .hub-chat__input .mx-input { flex: 1; }
 .hub-chat__foot { color: var(--mx-muted); font-size: var(--mx-font-size-xs); text-align: center; padding: 0 var(--mx-space-5) var(--mx-space-3); }
 @media (max-width: 760px) { .hub-chat { right: var(--mx-space-3); bottom: var(--mx-space-3); width: calc(100vw - 2 * var(--mx-space-3)); height: calc(100vh - 2 * var(--mx-space-3)); } }
+
+/* ---- 폰 (ADR-0019): 한 열, 위쪽 메뉴, 큰 글자. 토큰만 사용. */
+.hub-find { display: flex; gap: var(--mx-space-2); }
+.hub-find .mx-input { flex: 1; min-width: 0; font-size: var(--mx-font-size-lg); }
+.hub-note { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.7; }
+@media (max-width: 760px) {
+  .hub-shell { display: block; }
+  .hub-side { position: static; height: auto; padding: var(--mx-space-4) var(--mx-space-4) 0; }
+  .hub-side .mx-nav { display: flex; overflow-x: auto; }
+  .hub-side .mx-nav-item { white-space: nowrap; }
+  .hub-side__foot { display: none; }
+  .hub-main { padding: var(--mx-space-4) var(--mx-space-4) calc(var(--mx-space-7) + 72px); }
+  .mx-review-row { grid-template-columns: 1fr; justify-items: start; }
+  .mx-review-row > div { min-width: 0; max-width: 100%; }
+}

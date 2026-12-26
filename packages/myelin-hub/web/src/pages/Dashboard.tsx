@@ -25,11 +25,13 @@ export default function Dashboard({ vault }: { vault: VaultSummary }) {
   const [log, setLog] = useState<{ hash: string; date: string; subject: string }[]>([]);
   const [obs, setObs] = useState<ObsidianStatus | null>(null);
   const [obsMsg, setObsMsg] = useState<string | null>(null);
+  const phone = vault.mode === "phone"; // no git log and no Obsidian there
   useEffect(() => {
     void get<Stats>("/api/stats").then(setStats);
+    if (phone) return;
     void get<{ hash: string; date: string; subject: string }[]>("/api/git/log?limit=8").then(setLog);
     void get<ObsidianStatus>("/api/obsidian").then(setObs).catch(() => setObs(null));
-  }, []);
+  }, [phone]);
   /** Only from the button's onClick (ADR-0009): writes .obsidian/*.json and commits. */
   const setupObsidian = () => {
     setObsMsg(null);
@@ -65,7 +67,7 @@ export default function Dashboard({ vault }: { vault: VaultSummary }) {
         </article>
       </div>
       <h2 className="hub-h2">지표 (정본 §11.1 · ADR-0012)</h2>
-      <div className="mx-card" style={{ padding: 0 }}>
+      <div className="mx-card hub-card--table" style={{ padding: 0 }}>
         <table className="mx-table">
           <thead><tr><th>KPI</th><th>값</th><th>목표</th></tr></thead>
           <tbody>
@@ -75,7 +77,7 @@ export default function Dashboard({ vault }: { vault: VaultSummary }) {
           </tbody>
         </table>
       </div>
-      <h2 className="hub-h2">Obsidian Graph View <span className="mx-muted" style={{ fontWeight: 400, fontSize: "var(--mx-font-size-sm)" }}>— 같은 Vault, 같은 색: Domain 폴더가 Emboss accent 로 묶인다</span></h2>
+      {!phone && <><h2 className="hub-h2">Obsidian Graph View <span className="mx-muted" style={{ fontWeight: 400, fontSize: "var(--mx-font-size-sm)" }}>— 같은 Vault, 같은 색: Domain 폴더가 Emboss accent 로 묶인다</span></h2>
       <div className="mx-card hub-stack" data-testid="obsidian-card">
         {obs === null && <span className="mx-muted">Obsidian 상태를 읽는 중…</span>}
         {obs && (
@@ -101,7 +103,7 @@ export default function Dashboard({ vault }: { vault: VaultSummary }) {
       <div className="mx-card hub-stack" data-testid="git-log">
         {log.length === 0 && <span className="mx-muted">아직 커밋이 없습니다.</span>}
         {log.map((c) => (<div key={c.hash} className="hub-row"><span className="mx-mono mx-muted">{c.hash.slice(0, 7)}</span><span>{c.subject}</span></div>))}
-      </div>
+      </div></>}
     </>
   );
 }

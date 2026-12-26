@@ -3,7 +3,7 @@
 ## 1. 구성 요소와 포트
 | 구성 | 실행 | 비고 |
 |---|---|---|
-| Hub | `myelin-hub --vault <v> --port 8787` | 기본은 localhost 전용·무인증(Personal). 비-loopback 바인딩은 Team 모드(`--auth-file` + `allowed_hosts` + TLS)일 때만 — ADR-0016, [`docs/INSTALL.md`](../INSTALL.md) §4. Host/Origin 검증 |
+| Hub | `myelin-hub --vault <v> --port 8787` | 기본은 localhost 전용·무인증(Personal). 비-loopback 바인딩은 Team 모드(`--auth-file` + `allowed_hosts` + TLS)일 때만 — ADR-0016, [`docs/INSTALL.md`](../INSTALL.md) §4. Host/Origin 검증. 폰에서 읽기는 `--tailnet`·`--allow` — ADR-0019, [`phone.md`](phone.md) |
 | MCP | `claude mcp add myelin -- uv --directory <repo> run myelin-mcp --vault <v>` | stdio, 읽기 전용 기본 |
 | Plugin | `claude plugin marketplace add <repo>` → `claude plugin install myelin@myelin-local` | `claude plugin validate <repo>/plugin --strict` |
 | Commons | 사내 git (`myelin commons init <dir>` 후 push) | 구성원은 `MYELIN_PACKS=<clone>/registry/packs` |

@@ -2,7 +2,7 @@
 
 current_phase: P9
 status: awaiting_approval   # in_progress | gate_pending | awaiting_approval
-last_updated: 2026-11-26
+last_updated: 2026-12-26
 
 > **P8 Gate PASS → `phase-P8` · `v1.0.0` 태그.** 정본 Rev 2.0 의 구현 Phase 는 모두 끝났다(`docs/reports/P8.md` 회고). P7 은 사람 참여 Gate 2항목이 열린 상태(`gate_pending`, 태그 없음).
 > **P9 (Desktop 라인 기능 이식, Brian "1항으로 처리" 승인 2026-10-18)**: GitHub `main` 을 이 라인(`fable-main`)으로 확정하고, Desktop 구현에만 있던 기능을 이식했다 — 아래 P9 섹션. 이후 Desktop·Code 병행은 하지 않기로 함. **남은 사람 참여 항목**: ① P7 파일럿 기록(`scripts/pilot.py record`)과 피드백 리포트 → `make gate P=7` → `phase-P7` 태그 ② KIPRIS 국내 상표 직접 조회 결과를 `docs/reports/P8/naming-check.md` 에 기입 ③ (선택) 변리사 검토.
@@ -128,6 +128,12 @@ last_updated: 2026-11-26
 - [x] 검증: 1,418 passed · 1 skipped · ruff · mypy(strict) · tsc. **미실행**: `make web`/e2e, `make gate`, CI(커밋·push 안 함)
 - [ ] 사람: 변경 검토 후 commit(`P10: …`) → `make web` · `make e2e` · `make gate P=9` → Hub/MCP 재시작
 
+### P11 — 폰에서 Hub (2026-12-26, Brian 지시 "MYELIN Hub도 Tailscale에서 실행 가능하게 구현")
+- [x] P11-T1 폰 전용 문 — ADR-0019, `phone.py`(Door·DoorGate·DoorServer), `--tailnet`/`--allow`, 테스트 23 · 위협 모델 T27
+- [x] P11-T2 폰 화면 — 찾기·노트 읽기·한 열 배치, `e2e/phone.spec.ts` · 가이드 `docs/guides/phone.md`
+- [x] 검증: 1,444 passed · 1 skipped · ruff · mypy(strict) · tsc · e2e 14 · 실제 Tailscale 주소에서 합성 Vault 로 기동(인증서 유효, 허용하지 않은 기기 403). **미확인**: 실제 폰에서 열기(방화벽 8782 줄이 필요하다)
+- [ ] 사람: 방화벽 한 줄 → 자기 Vault 로 기동 → 폰에서 열기
+
 ## Next
 - [ ] P7(사람): 파일럿 운영·기록 → `make gate P=7` → `git tag phase-P7`
 - [ ] P8(사람): KIPRIS 직접 조회 결과 기입(제9류·제42류), 필요 시 결합형 명칭(MYELIN KOS) 결정
@@ -138,7 +144,7 @@ last_updated: 2026-11-26
 - CI: **green** — github.com/wdlab1958/MYELIN `main` run 44285599369 (check + gate P=9 + e2e, 40c1d69, 2026-11-18) · `formal-verification` run 44285599066 (Lean trust audit · TLC three-config gate · W6 drift) 도 green. 직전 CI run 44282484680(f24742e)·43844042332(c29d83f) 는 `check` 실패 — f24742e 는 `formal/` 스크립트 ruff 오류 32건, 40c1d69 에서 정리. 이전 green: run 40468827503(c568e35, 2026-10-27)·39171277206(fc5ae4c)·39087153818(P=8). 기존 원격 main 은 `main-alt-2026-10-18` 브랜치에 보존.
 
 ## Decisions (→ ADR)
-- ADR-0001~0010 (변경 없음) · ADR-0011·0012 (v1.2.0) · ADR-0013 Hub 도움말 챗봇 (v1.3.0, 2026-10-19) · **ADR-0014** 공개 저장소와 개인 Vault·로컬 Commons 분리 — Vault/Commons 는 push 금지, 코드만 재배포 (2026-10-27) · **ADR-0015** Hub 에서 Domain 추가 `POST /api/domains` (v1.3.2, 2026-11-21) · **ADR-0016** Hub Team 모드 · **ADR-0017** 고객정보 가드 · **ADR-0018** One Cycle 인계 수신 (v1.4.0, 2026-11-26)
+- ADR-0001~0010 (변경 없음) · ADR-0011·0012 (v1.2.0) · ADR-0013 Hub 도움말 챗봇 (v1.3.0, 2026-10-19) · **ADR-0014** 공개 저장소와 개인 Vault·로컬 Commons 분리 — Vault/Commons 는 push 금지, 코드만 재배포 (2026-10-27) · **ADR-0015** Hub 에서 Domain 추가 `POST /api/domains` (v1.3.2, 2026-11-21) · **ADR-0016** Hub Team 모드 · **ADR-0017** 고객정보 가드 · **ADR-0018** One Cycle 인계 수신 (v1.4.0, 2026-11-26) · **ADR-0019** 폰에서 Hub 열기 (2026-12-26)
 - P8 결정(기록): 위협 모델 High 2건(T08 Hub Host/Origin 검증, T09 정적 서빙 경로 이탈) 조치 + 회귀 테스트. 스크립트 인터프리터 실행은 Vault settings.json 에서 ask(T02 완화). 설치는 `scripts/install.sh`(런처 = `uv --directory <repo> run …`, 기존 파일 보존, 테마 .bak). 로컬 plugin marketplace(`.claude-plugin/marketplace.json`, 이름 `myelin-local`), plugin 버전 1.0.0. 이름 확인: 미국 "MYELIN" 소프트웨어 상표 선출원(심사 중)·주요 도메인 점유·GitHub `myelin` 개인 계정 사용 중 → 사내 사용은 MYELIN 유지, 대외 공개 시 결합형. "설치→첫 verified" 자동 측정 1초 미만(캐시된 uv 기준; 신규 환경은 네트워크 의존).
 
 ## Backlog (v1.1+)

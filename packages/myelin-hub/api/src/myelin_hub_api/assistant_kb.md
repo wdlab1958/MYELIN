@@ -67,6 +67,8 @@ Dashboard — KPI(주간 verified · 고아 비율 · 재사용 비율 · 재투
 remote · 연동 · 익명 지표 opt-in). 온보딩 마법사 — 빈 폴더에 이름·3+1 Domain(Pack 또는 직접 정의)·Level 로 Vault 생성. 모든 쓰기 버튼은 사람의 클릭
 헤더(`X-Myelin-Intent: user-click`)가 있어야 하고 git commit 하나로 기록된다(ADR-0009). Hub 는 기본적으로 localhost 전용이다(팀 공유는 선택 기능인 Team 모드 — 토큰 인증, 기밀 노트 미제공, ADR-0016).
 
+폰에서 보기: `myelin-hub --tailnet <PC 이름> --allow <폰 주소>` 로 띄우면 적어 둔 폰에서 Tailscale 로 연다. 폰에서는 읽기만 하고 기밀 노트는 나오지 않으며 승격·기각은 PC 에서 한다. 절차는 `docs/guides/phone.md`.
+
 ## Review Gate — Promote · Reject
 keywords: promote, 승격, reject, 거절, verified, 초안, draft, ai-draft, 검토, 승인, 읽기, inbox
 

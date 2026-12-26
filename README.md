@@ -105,6 +105,7 @@ CLI 로만: `myelin init --vault ~/Vaults/me` → Obsidian 에서 열기 → Vau
 | `myelin onecycle import-findings <file.json> [--vault --domain --dry-run --json]` | `onecycle.findings/v1` 의 finding 하나당 초안 하나를 `00_Inbox/ai-drafts` 에. 덮어쓰기 없음·멱등·가드 적용. 잘못된 파일 exit 2, 가드 차단 exit 1 (ADR-0018) |
 | `myelin-mcp --vault <v>` · `myelin-hub --vault <v> [--port]` | MCP 서버 · Hub (기본 localhost 전용·무인증) |
 | `myelin-hub --host <addr> --auth-file <yaml> --tls-cert/--tls-key \| --behind-tls-proxy` · `myelin-hub --new-token <name> [--role]` | Team 모드(선택): 토큰 인증·역할·기밀 미제공·접근 기록. 조건이 하나라도 빠지면 비-loopback 바인딩 거부 (ADR-0016) |
+| `myelin-hub --vault <v> --tailnet <PC>.<tailnet>.ts.net --allow <폰 주소>` | 폰에서 읽기(선택): Tailscale 안에서만 HTTPS, 적어 둔 기기만, 읽기 전용, 기밀 제외 — [가이드](docs/guides/phone.md) (ADR-0019) |
 
 Claude Code: `/myelin:ingest` `/myelin:distill` `/myelin:interview` (Level ≥ 1) · `/myelin:review` (1) · `/myelin:link` `/myelin:compose` (2) · `/myelin:ip-scan` (3, 사용자 호출 전용).
 
@@ -171,6 +172,7 @@ make perf · make ttfv · make phases · make schemas · make fixtures · make g
 | [0016](docs/adr/0016-hub-team-mode.md) | Hub Team 모드(선택) — 토큰 인증, read/write 역할과 경로 허용 목록, 기밀 미제공, 접근 기록, 비-loopback 바인딩 조건 |
 | [0017](docs/adr/0017-customer-information-guard.md) | 고객정보 가드 — 쓰기 전 결정적 검사(block/flag), 호출 경로, 고객명 목록 위치, fail-closed |
 | [0018](docs/adr/0018-onecycle-handoff.md) | One Cycle 인계 수신 — `source_platform` 초안, Pack `wdlab.onecycle`, 라우팅 규칙, findings 가져오기 |
+| [0019](docs/adr/0019-hub-phone-over-tailscale.md) | 폰에서 Hub 열기 — Tailscale 주소에만 HTTPS, 기기 허용 목록, 읽기 전용, 기밀 미제공 |
 
 ## 9. 문서
 

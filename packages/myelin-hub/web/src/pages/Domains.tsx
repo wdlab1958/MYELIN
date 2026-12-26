@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { get, obsidianNew, obsidianOpen, type Domain, type NoteRow, type SearchHit, type VaultSummary } from "../lib/api";
+import NoteLink from "../components/NoteLink";
+import { get, obsidianNew, type Domain, type NoteRow, type SearchHit, type VaultSummary } from "../lib/api";
 
 export default function Domains({ vault }: { vault: VaultSummary }) {
   const [domains, setDomains] = useState<Domain[]>([]);
@@ -48,7 +49,7 @@ export default function Domains({ vault }: { vault: VaultSummary }) {
           <div className="hub-row">
             <span className="mx-chip mx-chip--verified">verified {selected.verified}</span>
             <span className="mx-chip mx-chip--unverified">notes {selected.notes}</span>
-            {selected.moc && <a className="mx-btn" href={obsidianOpen(abs(selected.moc))} title="Obsidian 에서 MOC 열기" data-testid="open-moc">Obsidian 에서 _MOC 열기</a>}
+            {selected.moc && <span data-testid="open-moc"><NoteLink vault={vault} path={selected.moc} className="mx-btn" title="MOC 열기">{vault.root ? "Obsidian 에서 _MOC 열기" : "_MOC 읽기"}</NoteLink></span>}
           </div>
           <h3>Sub-MOC <span className="mx-muted" style={{ fontWeight: 400, fontSize: "var(--mx-font-size-sm)" }}>— 누르면 주제별 노트 검색</span></h3>
           <div className="hub-row" data-testid="sub-moc-list">
@@ -63,8 +64,8 @@ export default function Domains({ vault }: { vault: VaultSummary }) {
               <div className="hub-row">
                 <strong>{selected.id} - {sub}</strong>
                 {subInfo?.note
-                  ? <a className="mx-btn mx-btn-promote" href={obsidianOpen(abs(subInfo.note))}>Obsidian 에서 열기</a>
-                  : <a className="mx-btn" href={obsidianNew(abs(subInfo?.path ?? `10_Domains/${selected.id}/${selected.id} - ${sub}.md`))} title="MOC 노트가 아직 없다 — Obsidian 에서 새로 만든다">Obsidian 에서 MOC 노트 만들기</a>}
+                  ? <NoteLink vault={vault} path={subInfo.note} className="mx-btn mx-btn-promote">{vault.root ? "Obsidian 에서 열기" : "읽기"}</NoteLink>
+                  : vault.root && <a className="mx-btn" href={obsidianNew(abs(subInfo?.path ?? `10_Domains/${selected.id}/${selected.id} - ${sub}.md`))} title="MOC 노트가 아직 없다 — Obsidian 에서 새로 만든다">Obsidian 에서 MOC 노트 만들기</a>}
                 <span className="mx-muted">{subInfo?.note ? "MOC 노트 있음" : "MOC 노트 없음 (사람이 만든다)"}</span>
               </div>
               <h4 style={{ margin: "var(--mx-space-3) 0 var(--mx-space-2)" }}>"{sub}" 검색 결과 {hits ? hits.length : "…"}</h4>
@@ -72,16 +73,16 @@ export default function Domains({ vault }: { vault: VaultSummary }) {
               {hits && hits.length > 0 && (
                 <table className="mx-table"><thead><tr><th>제목</th><th>status</th><th>강도</th><th>경로</th></tr></thead>
                   <tbody>{hits.map((h) => (
-                    <tr key={h.path}><td><a href={obsidianOpen(abs(h.path))}>{h.title}</a></td><td><span className={"mx-chip " + chip(h)}>{h.status}</span></td><td><StrengthChip n={h} /></td><td className="mx-mono mx-muted">{h.path}</td></tr>
+                    <tr key={h.path}><td><NoteLink vault={vault} path={h.path}>{h.title}</NoteLink></td><td><span className={"mx-chip " + chip(h)}>{h.status}</span></td><td><StrengthChip n={h} /></td><td className="mx-mono mx-muted">{h.path}</td></tr>
                   ))}</tbody></table>
               )}
             </div>
           )}
           <h3>노트</h3>
-          <table className="mx-table" data-testid="domain-notes"><thead><tr><th>제목</th><th>type</th><th>status</th><th>강도</th><th>origin</th><th>created</th></tr></thead>
+          <div className="hub-card--table"><table className="mx-table" data-testid="domain-notes"><thead><tr><th>제목</th><th>type</th><th>status</th><th>강도</th><th>origin</th><th>created</th></tr></thead>
             <tbody>{notes.map((n) => (
-              <tr key={n.path}><td><a href={obsidianOpen(abs(n.path))} title="Obsidian 에서 열기">{n.title}</a></td><td>{n.type}</td><td><span className={"mx-chip " + chip(n)}>{n.status}</span></td><td><StrengthChip n={n} /></td><td>{n.origin}</td><td className="mx-mono">{n.created}</td></tr>
-            ))}</tbody></table>
+              <tr key={n.path}><td><NoteLink vault={vault} path={n.path} title={vault.root ? "Obsidian 에서 열기" : undefined}>{n.title}</NoteLink></td><td>{n.type}</td><td><span className={"mx-chip " + chip(n)}>{n.status}</span></td><td><StrengthChip n={n} /></td><td>{n.origin}</td><td className="mx-mono">{n.created}</td></tr>
+            ))}</tbody></table></div>
         </article>
       )}
     </>
