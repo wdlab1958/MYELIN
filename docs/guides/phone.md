@@ -47,10 +47,12 @@ Description=MYELIN Hub
 StartLimitIntervalSec=0
 
 [Service]
+# Vault 의 pre-commit 장치가 부르는 `myelin` 이 ~/.local/bin 에 있다. 없으면 승격 커밋이 거부된다
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
 Environment=MYELIN_TAILNET=<PC 이름>
 Environment=MYELIN_TAILNET_ALLOW=<폰 주소>
 ExecStart=<저장소>/.venv/bin/myelin-hub --vault "<Vault>"
-Restart=on-failure
+Restart=always
 RestartSec=30
 UMask=0077
 
