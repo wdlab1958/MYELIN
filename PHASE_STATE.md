@@ -133,6 +133,7 @@ last_updated: 2026-12-26
 - [x] P11-T2 폰 화면 — 찾기·노트 읽기·한 열 배치, `e2e/phone.spec.ts` · 가이드 `docs/guides/phone.md`
 - [x] 검증: 1,444 passed · 1 skipped · ruff · mypy(strict) · tsc · e2e 14 · 실제 Tailscale 주소에서 합성 Vault 로 기동(인증서 유효, 허용하지 않은 기기 403). 실제 폰에서 열림(Brian 확인, 2026-12-26)
 - [x] P11-T3 운영: 방화벽 8782(폰 한 대) · systemd user 서비스 `myelin-hub`(자동 시작, 강제 종료 뒤 복구 확인). 재부팅 시험은 하지 않았다
+- [x] P11-T4 개발용 실행 스크립트 `run_myelin.sh` — BE+FE 동시 기동·종료·상태·로그, 빈 포트 자동 선택, 자기가 띄운 프로세스만 종료 · 테스트 3 (전체 1,444 passed · 1 skipped)
 
 ## Next
 - [ ] P7(사람): 파일럿 운영·기록 → `make gate P=7` → `git tag phase-P7`

@@ -83,6 +83,7 @@ L5 Commons      <commons repo>/ (registry · notes · proposals · metrics)
 git clone git@github.com:wdlab1958/MYELIN.git myelin && cd myelin
 scripts/install.sh --vault ~/Vaults/me --claude   # python/uv 자가 검사 → uv sync → Hub 빌드 → 런처 → Obsidian 테마 (+ --claude: plugin/MCP 등록, opt-in)
 myelin-hub --vault ~/Vaults/me               # http://127.0.0.1:8787 → 온보딩 마법사(3+1 Domain) → 첫 ai-draft 승격
+./run_myelin.sh --vault ~/Vaults/me          # (개발) BE+FE 동시 기동 · stop | restart | status | logs — 포트 충돌 시 빈 포트 자동 선택
 ```
 Obsidian 이 없으면 `scripts/install_obsidian.sh --vault ~/Vaults/me` (Debian/Ubuntu: 공식 .deb 설치 + Emboss 테마 선선택 + Vault 열기).
 CLI 로만: `myelin init --vault ~/Vaults/me` → Obsidian 에서 열기 → Vault 폴더에서 `claude` → `/myelin:ingest <자료>` → `/myelin:distill` → Hub 에서 Promote.
